@@ -1,0 +1,455 @@
+{
+  "generated_at": "2026-11-27T20:07:43+00:00",
+  "mode": "demo_seed",
+  "dataset": "dataset_demo.jsonl",
+  "dataset_sha": "019ec387b3903a06",
+  "configs": {
+    "full": {
+      "config": "full",
+      "model": "demo-seed (recorded)",
+      "n": 11,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "coverage": 0.9091,
+      "abstention_rate": 0.0909,
+      "lenient_accuracy": 1.0,
+      "false_alarm_rate": 0.0,
+      "false_alarm_count": 0,
+      "fabrication_catch_rate": 1.0,
+      "same_topic_recall": null,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "support": 7
+        },
+        "NOT_SUPPORTED": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "NOT_FOUND": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "UNVERIFIABLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "confusion": {
+        "labels_gold": [
+          "SUPPORTED",
+          "NOT_SUPPORTED",
+          "NOT_FOUND",
+          "UNVERIFIABLE"
+        ],
+        "labels_pred": [
+          "SUPPORTED",
+          "PARTIAL",
+          "NOT_SUPPORTED",
+          "UNVERIFIABLE",
+          "NOT_FOUND"
+        ],
+        "matrix": [
+          [
+            6,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "latency_ms": {
+        "p50": 0,
+        "p95": 4
+      },
+      "llm_calls_per_citation": 0.0,
+      "items": [
+        {
+          "id": "demo-sample-c1",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.93,
+          "ms": 4
+        },
+        {
+          "id": "demo-sample-c2",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.88,
+          "ms": 1
+        },
+        {
+          "id": "demo-sample-c3",
+          "gold": "NOT_SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "NOT_SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.95,
+          "ms": 0
+        },
+        {
+          "id": "demo-sample-c4",
+          "gold": "NOT_FOUND",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "NOT_FOUND",
+          "reason_code": "not_in_indexes",
+          "confidence": null,
+          "ms": 0
+        },
+        {
+          "id": "demo-sample-c5",
+          "gold": "UNVERIFIABLE",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "UNVERIFIABLE",
+          "reason_code": "no_abstract",
+          "confidence": null,
+          "ms": 0
+        },
+        {
+          "id": "demo-sample-c6",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.9,
+          "ms": 0
+        },
+        {
+          "id": "demo-case2-c1",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.94,
+          "ms": 1
+        },
+        {
+          "id": "demo-case2-c2",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.9,
+          "ms": 0
+        },
+        {
+          "id": "demo-case2-c3",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.91,
+          "ms": 0
+        },
+        {
+          "id": "demo-case2-c4",
+          "gold": "SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "PARTIAL",
+          "reason_code": "ok",
+          "confidence": 0.81,
+          "ms": 0
+        },
+        {
+          "id": "demo-case2-c5",
+          "gold": "NOT_SUPPORTED",
+          "group": "DEMO",
+          "topic": null,
+          "mismatch_kind": null,
+          "pred": "NOT_SUPPORTED",
+          "reason_code": "ok",
+          "confidence": 0.96,
+          "ms": 0
+        }
+      ],
+      "threshold_sweep": [
+        {
+          "T_SUP": 0.5,
+          "T_NOT": 0.4,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.5,
+          "T_NOT": 0.5,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.5,
+          "T_NOT": 0.6,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.5,
+          "T_NOT": 0.7,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.6,
+          "T_NOT": 0.4,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.6,
+          "T_NOT": 0.5,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.6,
+          "T_NOT": 0.6,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.6,
+          "T_NOT": 0.7,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.7,
+          "T_NOT": 0.4,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.7,
+          "T_NOT": 0.5,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.7,
+          "T_NOT": 0.6,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.7,
+          "T_NOT": 0.7,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.8,
+          "T_NOT": 0.4,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.8,
+          "T_NOT": 0.5,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.8,
+          "T_NOT": 0.6,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        },
+        {
+          "T_SUP": 0.8,
+          "T_NOT": 0.7,
+          "accuracy": 0.9091,
+          "selective_accuracy": 0.9,
+          "abstention_rate": 0.0909
+        }
+      ]
+    }
+  },
+  "threshold_sweep": [
+    {
+      "T_SUP": 0.5,
+      "T_NOT": 0.4,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.5,
+      "T_NOT": 0.5,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.5,
+      "T_NOT": 0.6,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.5,
+      "T_NOT": 0.7,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.6,
+      "T_NOT": 0.4,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.6,
+      "T_NOT": 0.5,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.6,
+      "T_NOT": 0.6,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.6,
+      "T_NOT": 0.7,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.7,
+      "T_NOT": 0.4,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.7,
+      "T_NOT": 0.5,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.7,
+      "T_NOT": 0.6,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.7,
+      "T_NOT": 0.7,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.8,
+      "T_NOT": 0.4,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.8,
+      "T_NOT": 0.5,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.8,
+      "T_NOT": 0.6,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    },
+    {
+      "T_SUP": 0.8,
+      "T_NOT": 0.7,
+      "accuracy": 0.9091,
+      "selective_accuracy": 0.9,
+      "abstention_rate": 0.0909
+    }
+  ],
+  "trust_paragraph": "On our 11-item reference set, SourceProof gave a definite answer for **91%** of citations and was right **90%** of the time when it answered (overall 91%, abstained 9%). It caught **1/1** fabricated references and called **0/0** real ones \"not found\". Same-topic mismatches caught: 0/0. Thresholds were tuned on this same set, so expect slightly lower accuracy on new essays.",
+  "repeat": {
+    "agreement_cached": 1.0,
+    "agreement_uncached": null,
+    "note": "uncached rerun needs live Gemini; skipped in DEMO-SEED mode"
+  }
+}

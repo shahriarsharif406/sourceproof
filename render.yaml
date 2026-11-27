@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sourceproof
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEMINI_API_KEY
+        sync: false
+      # Confirm current model IDs in Google AI Studio before deploying.
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_MODEL_LITE
+        value: gemini-3.5-flash-lite
+      - key: OPENALEX_API_KEY
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: ENABLE_FAULTS
+        value: "1"

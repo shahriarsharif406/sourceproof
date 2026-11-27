@@ -1,0 +1,27 @@
+from app.match import ACCEPT, CANDIDATE_MIN, match_score, norm
+
+CAND = {"title": "Global warming and recurrent mass bleaching of corals", "year": 2017, "authors": ["Hughes", "Kerry"]}
+
+
+def test_exact_title_year_author_is_high():
+    assert match_score(CAND, CAND["title"], ["Hughes"], 2017) >= 0.95
+
+
+def test_wrong_year_by_3_is_listed_but_rejected():
+    s = match_score(CAND, CAND["title"], [], 2020)  # no author given -> 0.5 weight
+    assert CANDIDATE_MIN <= s < ACCEPT
+    s2 = match_score(CAND, CAND["title"], ["Nobody"], 2020)
+    assert CANDIDATE_MIN <= s2 < ACCEPT
+
+
+def test_unrelated_is_low():
+    assert match_score(CAND, "Neural machine translation with attention", ["Bahdanau"], 2014) < CANDIDATE_MIN
+
+
+def test_no_title_uses_partial_ratio_on_ref_raw():
+    ref = "Hughes, T. (2017). Global warming and recurrent mass bleaching of corals. Nature."
+    assert match_score(CAND, None, ["Hughes"], 2017, ref) >= ACCEPT
+
+
+def test_norm_strips_diacritics_and_punct():
+    assert norm("Müller,  Zhāng: A-B!") == "muller zhang a b"

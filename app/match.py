@@ -1,0 +1,37 @@
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Optional
+
+from rapidfuzz import fuzz
+
+ACCEPT = 0.80
+CANDIDATE_MIN = 0.45
+
+
+def norm(s: Optional[str]) -> str:
+    s = unicodedata.normalize("NFKD", s or "")
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    s = re.sub(r"[^\w\s]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def match_score(cand: dict, title: Optional[str], authors: list[str], year: Optional[int], ref_raw: str = "") -> float:
+    ct = norm(cand.get("title"))
+    if title:
+        t = fuzz.token_set_ratio(ct, norm(title)) / 100
+    else:
+        t = fuzz.partial_ratio(ct, norm(ref_raw)) / 100
+    cy = cand.get("year")
+    if year is None or cy is None:
+        y = 0.5
+    else:
+        y = 1.0 if abs(int(cy) - int(year)) <= 1 else 0.0
+    if not authors:
+        a = 0.5
+    else:
+        first = norm(authors[0])
+        cauth = [norm(x) for x in cand.get("authors", [])]
+        a = 1.0 if first and any(first == x or first in x.split() for x in cauth) else 0.0
+    return round(0.7 * t + 0.15 * y + 0.15 * a, 4)

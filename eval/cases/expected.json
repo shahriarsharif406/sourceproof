@@ -1,0 +1,24 @@
+{
+  "case1": {
+    "mode": "essay",
+    "expected": {
+      "c1": "SUPPORTED",
+      "c2": "SUPPORTED",
+      "c3": "NOT_SUPPORTED",
+      "c4": "NOT_FOUND",
+      "c5": "UNVERIFIABLE",
+      "c6": "SUPPORTED"
+    }
+  },
+  "case2": {
+    "mode": "pairs",
+    "expected": {
+      "c1": "SUPPORTED",
+      "c2": "SUPPORTED",
+      "c3": "SUPPORTED",
+      "c4": "PARTIAL",
+      "c5": "NOT_SUPPORTED"
+    }
+  },
+  "seeded": true
+}

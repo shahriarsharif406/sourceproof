@@ -1,0 +1,15 @@
+{
+  "title": "Sample: sleep, feedback and coasts essay (DEMO-SEED data)",
+  "mode": "essay",
+  "text": "Students who sleep too little remember less the next day (Rivera & Chen, 2019). Giving written comments instead of marks can raise mathematics results (Okafor & Lindqvist, 2021). Cities with more street trees tend to have lower rates of coastal erosion (Haddad & Novak, 2018). Teenagers who lose sleep also perform worse on exams a month later (Brandt et al., 2022). Teachers have used many different assessment traditions over the last century (Pereira, 2015). Sandy coastlines are retreating in many places, although sea level rise is not the only cause (Mbeki & Larsen, 2020).\n\nReferences\nRivera, M., & Chen, L. (2019). Short sleep and next-day memory recall in adolescents: a school-based experiment. SourceProof Demo Journal, 12(3), 101-118. https://doi.org/10.5555/sp-demo.1001\nOkafor, N., & Lindqvist, S. (2021). Formative feedback and mathematics achievement in lower secondary classrooms. SourceProof Demo Journal, 14(1), 22-41.\nHaddad, R., & Novak, P. (2018). Street trees and afternoon surface temperature in dense urban neighbourhoods. SourceProof Demo Journal, 11(2), 55-70. https://doi.org/10.5555/sp-demo.1003\nBrandt, K., Silva, J., & Moreau, E. (2022). Sleep deprivation and recall in teenagers: a cohort study of secondary students. SourceProof Demo Journal, 15(4), 300-315.\nPereira, A. (2015). Handbook chapter on classroom assessment traditions. In Handbook of Demo Education. https://doi.org/10.5555/sp-demo.1005\nMbeki, T., & Larsen, H. (2020). Rates of sandy coastline retreat under rising sea level: a multi-decade satellite analysis. SourceProof Demo Journal, 13(2), 77-96. https://doi.org/10.5555/sp-demo.1004",
+  "expected": {
+    "c1": "SUPPORTED",
+    "c2": "SUPPORTED",
+    "c3": "NOT_SUPPORTED",
+    "c4": "NOT_FOUND",
+    "c5": "UNVERIFIABLE",
+    "c6": "SUPPORTED"
+  },
+  "seeded": true,
+  "note": "Seeded demo data, not live: the cited papers are invented fixtures (DOI prefix 10.5555)."
+}
