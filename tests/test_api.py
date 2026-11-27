@@ -85,3 +85,11 @@ def test_demo_mode_unknown_reference_is_honest(client, monkeypatch, mock):
     c = r["citations"][0]
     assert c["verdict"] == "UNVERIFIABLE" and c["reason_code"] == "sources_unavailable" and "Demo-seed" in c["reason"]
     assert c["retryable"] is False and r["summary"]["data_mode"] == "demo_seed" and mock.calls.call_count == 0
+
+
+def test_rejected_model_id_surfaces_clear_non_retryable_verdict(client, world):
+    world.llm_route.mock(side_effect=lambda req: __import__("httpx").Response(404, json={"error": {"message": "models/test-model is not found"}}))
+    r = client.post("/api/verify", json={"text": PAIRS_TEXT, "mode": "pairs"}).json()
+    c = r["citations"][0]
+    assert c["verdict"] == "UNVERIFIABLE" and c["reason_code"] == "llm_unavailable" and c["retryable"] is False
+    assert "Google AI Studio" in c["reason"] and c["paper"] is not None  # existence check still worked

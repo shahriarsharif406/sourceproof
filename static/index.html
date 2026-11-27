@@ -1,1 +1,133 @@
-<!doctype html><title>SourceProof</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SourceProof - check that your citations exist and say what you claim</title>
+  <meta name="description" content="Paste an essay. SourceProof checks each citation exists, reads its abstract, and tells you whether it supports your sentence.">
+  <meta name="theme-color" content="#2E0B2C">
+  <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27 fill=%27none%27 stroke=%27%23FF6B35%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23FFC233%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+  {"imports": {
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }}
+  </script>
+</head>
+<body data-state="empty" data-tab="input">
+  <a class="skip" href="#input-text">Skip to the text box</a>
+
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="poster" id="poster"></div>
+    <canvas id="scene"></canvas>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">&#9678;</span><span class="brand-name">SourceProof</span></div>
+    <p class="tagline">Check that your citations exist and say what you claim.</p>
+    <span class="mode-chip" id="mode-chip" role="status" hidden></span>
+    <button class="btn ghost small" id="how-btn" type="button" aria-expanded="false" aria-controls="how-panel">How it works</button>
+  </header>
+
+  <div class="how" id="how-panel" hidden>
+    <ol>
+      <li><strong>Exists?</strong> We look each reference up in Crossref, OpenAlex and Semantic Scholar.</li>
+      <li><strong>Abstract</strong> We read the paper's abstract (not the full text).</li>
+      <li><strong>Supports?</strong> An AI compares your sentence with the abstract, must quote a sentence from it, and says "can't verify" when unsure.</li>
+    </ol>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" data-tab="input" aria-pressed="true">Input</button>
+    <button type="button" data-tab="results" aria-pressed="false">Results</button>
+    <button type="button" data-tab="compare" aria-pressed="false">Compare</button>
+  </nav>
+
+  <main class="layout" id="layout">
+    <!-- LEFT RAIL: input dock or compare panel -->
+    <section class="rail left panel" id="left" aria-label="Input and comparison">
+      <button class="drawer-toggle" id="drawer-toggle" type="button" aria-expanded="true" aria-controls="dock" title="Show or hide the input panel">&#9998;<span class="sr">Input panel</span></button>
+
+      <div class="dock" id="dock">
+        <div class="seg" role="radiogroup" aria-label="Input type">
+          <button type="button" role="radio" aria-checked="true" data-mode="essay">Whole essay</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="pairs">Claim + reference list</button>
+        </div>
+        <label class="sr" for="input-text">Your essay or claims with references</label>
+        <textarea id="input-text" rows="12" spellcheck="false" placeholder=""></textarea>
+        <div class="dock-actions">
+          <button class="btn ghost" id="sample-btn" type="button">Load sample essay</button>
+        </div>
+        <div class="banner" id="banner" role="alert" hidden></div>
+        <div class="fault-box" id="fault-box" hidden>
+          <label for="fault-select">Simulated fault (demo)</label>
+          <select id="fault-select">
+            <option value="">None</option>
+            <option value="crossref_429:all">Crossref rate-limited (all citations)</option>
+            <option value="all_sources_down@c4">All sources down on citation 4</option>
+            <option value="llm_malformed@c2">AI returns broken JSON on citation 2</option>
+            <option value="no_abstract@c1">No abstract for citation 1</option>
+          </select>
+        </div>
+        <button class="btn primary big" id="check-btn" type="button"><span aria-hidden="true">&#9678;</span> <span id="check-label">Check citations</span></button>
+        <p class="fine">Free &middot; no sign-up &middot; nothing stored except a public-metadata cache</p>
+      </div>
+
+      <div class="compare" id="compare" hidden>
+        <button class="btn ghost small back" id="back-btn" type="button">&larr; Edit input</button>
+        <h2 id="compare-title" tabindex="-1" class="compare-title"></h2>
+        <div id="compare-body"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT RAIL: results -->
+    <section class="rail right panel" id="right" aria-label="Results">
+      <div id="explainer" class="explainer">
+        <h2 class="display">Three checks for every citation</h2>
+        <ol class="steps">
+          <li><span class="num">1</span><div><strong>Exists?</strong><br>Looked up in Crossref, OpenAlex, Semantic Scholar.</div></li>
+          <li><span class="num">2</span><div><strong>Abstract</strong><br>We fetch what the paper says it found.</div></li>
+          <li><span class="num">3</span><div><strong>Supports?</strong><br>AI compares it with your sentence, quotes evidence, or abstains.</div></li>
+        </ol>
+        <p class="fine" id="seed-note"></p>
+      </div>
+
+      <div id="results" hidden>
+        <div class="summary" id="summary" aria-label="Verdict counts"></div>
+        <div class="progress" id="progress" hidden><div class="bar"><span id="bar-fill"></span></div><span id="progress-text"></span></div>
+        <div class="done-banner" id="done-banner" hidden>
+          <p id="done-text"></p>
+          <button class="btn primary" id="fix-btn" type="button">Fix the first issue &rarr;</button>
+        </div>
+        <div id="warnings" class="warnings" hidden></div>
+        <div id="list" class="list"></div>
+        <div class="foot-actions" id="foot-actions">
+          <button class="btn ghost small" id="copy-btn" type="button">Copy report</button>
+          <button class="btn ghost small" id="retry-btn" type="button" hidden>Retry failed only</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="honesty" id="honesty">
+    <button type="button" id="honesty-btn" aria-expanded="false" aria-controls="honesty-body">
+      <span>What this tool cannot tell you</span><span class="chev" aria-hidden="true">&#9656;</span>
+    </button>
+    <div id="honesty-body" hidden>
+      <ul>
+        <li>SourceProof reads abstracts, not full papers.</li>
+        <li>"Not found" is not proof of fake: books, reports and web pages are often missing from scholarly indexes.</li>
+        <li>It cannot judge whether a source is good quality.</li>
+        <li>Always read the paper before you rely on it.</li>
+        <li id="seed-honesty" hidden><strong>Seeded demo data, not live:</strong> the built-in sample uses invented fixture papers.</li>
+      </ul>
+    </div>
+  </footer>
+
+  <div class="sr" id="live" aria-live="polite" role="status"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

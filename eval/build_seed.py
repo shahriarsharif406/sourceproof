@@ -62,13 +62,6 @@ def main() -> None:
     assert len(sample_c) == 6 and len(case2_c) == 5, (len(sample_c), len(case2_c))
 
     # title searches (no-DOI path): record the exact query each citation will use
-    def seed_search(c, key):
-        p = W.PAPERS[key]
-        q = norm(parse_mod_query(c))
-        items = [] if key == "fake" else [rec_crossref(p)]
-        put("crossref_q", q, {"items": items, "_seeded": True})
-        return q
-
     def parse_mod_query(c):
         return c.title or c.ref_raw
 
@@ -84,10 +77,6 @@ def main() -> None:
         put("crossref_q", norm(parse_mod_query(c)), {"items": [rec_crossref(W.PAPERS[key])], "_seeded": True})
 
     # mirror every recorded search on OpenAlex and Semantic Scholar so source fallbacks work offline
-    con0 = sqlite3.connect(settings.CACHE_PATH)
-    rows = con0.execute("SELECT key, value FROM kv WHERE ns='crossref_q'").fetchall()
-    con0.close()
-    mirrored = {}
     for c in sample_c + case2_c:
         q = norm(parse_mod_query(c))
         v = cache.get("crossref_q", q, respect_ctx=False)
