@@ -10,6 +10,7 @@ import httpx
 from . import faults
 from .config import settings
 from .context import get_ctx
+from .schemas import StepTrace
 from .http import _delay, get_client
 
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -57,6 +58,20 @@ async def _throttle() -> None:
 
 async def generate(system: str, user: str, schema: dict, model: Optional[str] = None,
                    extra_user_turn: Optional[str] = None, first_user: Optional[str] = None) -> str:
+    """Judge call with one fallback: if the main model is rate-limited/overloaded, try the lite model."""
+    try:
+        return await _generate(system, user, schema, model, extra_user_turn, first_user)
+    except LLMUnavailable as e:
+        lite = settings.GEMINI_MODEL_LITE
+        main = model or get_ctx().model_override or settings.GEMINI_MODEL
+        if not e.retryable or not lite or lite == main:
+            raise
+        get_ctx().add(StepTrace(step="judge", source="gemini", status="fallback", note=f"{main} busy; trying {lite}"))
+        return await _generate(system, user, schema, lite, extra_user_turn, first_user)
+
+
+async def _generate(system: str, user: str, schema: dict, model: Optional[str] = None,
+                    extra_user_turn: Optional[str] = None, first_user: Optional[str] = None) -> str:
     """Return raw response text. `extra_user_turn` appends a repair turn after the model's first answer."""
     if faults.is_active("llm_malformed"):
         faults.mark("llm_malformed", "judge", "gemini", "malformed JSON returned (injected)")

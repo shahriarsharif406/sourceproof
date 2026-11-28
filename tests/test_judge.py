@@ -91,4 +91,4 @@ async def test_429_retries_then_llm_unavailable(mock):
     r = mock.post(URL).respond(429)
     with pytest.raises(llm.LLMUnavailable) as e:
         await judge.judge("claim", ABSTRACT)
-    assert r.call_count == 3 and e.value.retryable
+    assert r.call_count == 6 and e.value.retryable  # 3 tries on the main model, 3 on the lite fallback
