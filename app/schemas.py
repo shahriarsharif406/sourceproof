@@ -40,6 +40,7 @@ class VerifyRequest(BaseModel):
     use_cache: bool = True
     only_ids: Optional[list[str]] = None
     citations: Optional[list[ParsedCitation]] = None
+    model: Optional[str] = None  # eval only; honoured when ENABLE_FAULTS=1
 
 
 class PaperRecord(BaseModel):

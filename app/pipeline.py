@@ -259,7 +259,8 @@ async def verify_events(req: VerifyRequest, faults_obj: Optional[Faults] = None,
 
     async def run(c: ParsedCitation):
         async with sem:
-            res = await verify_one(c, faults_obj, req.use_cache, src, emit=q.put_nowait)
+            res = await verify_one(c, faults_obj, req.use_cache, src, emit=q.put_nowait,
+                                   model_override=(req.model if settings.ENABLE_FAULTS else None))
         q.put_nowait({"type": "result", "result": res})
 
     tasks = [asyncio.create_task(run(c)) for c in todo]
