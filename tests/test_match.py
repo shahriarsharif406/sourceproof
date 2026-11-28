@@ -38,3 +38,10 @@ def test_exact_title_still_accepted():
     from app.match import ACCEPT, match_score
     cand = {"title": "Attention Is All You Need", "authors": ["Vaswani", "Shazeer"], "year": 2017}
     assert match_score(cand, "Attention is all you need", ["Vaswani"], 2017, "") >= ACCEPT
+
+
+def test_same_title_different_first_author_is_only_a_candidate():
+    from app.match import ACCEPT, CANDIDATE_MIN, match_score
+    cand = {"title": "Denoising Diffusion Probabilistic Models", "authors": ["Smith", "Lee"], "year": 2021}
+    s = match_score(cand, "Denoising Diffusion Probabilistic Models", ["Ho", "Jain", "Abbeel"], 2020, "")
+    assert CANDIDATE_MIN <= s < ACCEPT

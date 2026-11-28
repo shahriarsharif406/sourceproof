@@ -41,4 +41,9 @@ def match_score(cand: dict, title: Optional[str], authors: list[str], year: Opti
         first = norm(authors[0])
         cauth = [norm(x) for x in cand.get("authors", [])]
         a = 1.0 if first and any(first == x or first in x.split() for x in cauth) else 0.0
-    return round(0.7 * t + 0.15 * y + 0.15 * a, 4)
+    score = round(0.7 * t + 0.15 * y + 0.15 * a, 4)
+    if authors and a == 0.0 and score >= ACCEPT:
+        # Same (or near-same) title but the cited first author is not among the candidate's authors:
+        # a different paper with a shared title. Keep it as a candidate, never auto-accept it.
+        score = round(ACCEPT - 0.01, 4)
+    return score
