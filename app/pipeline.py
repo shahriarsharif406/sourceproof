@@ -135,7 +135,7 @@ async def get_abstract(paper: dict) -> tuple[Optional[str], Optional[str], list[
     doi = paper.get("doi")
     key = doi or paper.get("url") or paper.get("title")
     hit = cache.get("abstract", key) if key else None
-    if hit and hit.get("abstract"):
+    if hit and hit.get("abstract") and abstract_plausible(hit["abstract"], paper.get("title")):
         ctx.add(StepTrace(step="abstract", source=hit.get("source"), status="cached"))
         return hit["abstract"], hit.get("source"), []
     errors: list[SourceError] = []
