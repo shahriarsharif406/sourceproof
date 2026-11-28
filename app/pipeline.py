@@ -122,7 +122,7 @@ def abstract_plausible(abstract: str, title: Optional[str]) -> bool:
     words = [w for w in norm(title).split() if len(w) > 3 and w not in _STOP]
     if len(words) < 2:
         return True
-    low = norm(abstract)
+    low = norm(abstract[:600])  # a real abstract names its own topic early; stray text is judged on its opening
     hits = sum(1 for w in set(words) if w in low)
     return hits / len(set(words)) >= 0.5
 

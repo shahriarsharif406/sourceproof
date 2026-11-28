@@ -49,7 +49,7 @@ async def health():
             "llm": "configured" if settings.llm_configured else "not_configured",
             "model": settings.GEMINI_MODEL, "mode": settings.data_mode,
             "openalex_key": bool(settings.OPENALEX_API_KEY), "cache_entries": cache.count(),
-            "faults_enabled": settings.ENABLE_FAULTS}
+            "faults_enabled": settings.ENABLE_FAULTS, "commit": (os.environ.get("RENDER_GIT_COMMIT") or "")[:7]}
 
 
 @app.get("/api/sample")
