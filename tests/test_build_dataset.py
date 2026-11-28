@@ -41,7 +41,7 @@ async def test_stage1_then_spotcheck_sample_cases(mock, tmp_path, monkeypatch):
     mock.get(url__startswith="https://api.openalex.org/works/doi:").respond(404)
     mock.get(url__startswith="https://api.semanticscholar.org").mock(side_effect=lambda r: httpx.Response(404) if "/DOI:" in str(r.url) else httpx.Response(200, json={"data": []}))
     mock.post(re.compile(r"https://generativelanguage\.googleapis\.com/.*")).mock(side_effect=lambda r: gemini_text(json.dumps({"claim": "A short intervention improved outcomes among adults in the study."})))
-    mock.get(url__startswith="https://api.openalex.org/works", params={"search": re.compile(".*")})  # fallthrough noop
+    mock.get(url__startswith="https://api.openalex.org/works").mock(side_effect=lambda r: httpx.Response(200, json={"results": []}))  # fallthrough: no hits
 
     await bd.stage1()
     items = [json.loads(l) for l in bd.OUT.read_text().splitlines()]

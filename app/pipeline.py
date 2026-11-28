@@ -87,8 +87,9 @@ async def resolve(c: ParsedCitation):
                 return rec, 1.0, [], errors, answered
         if not c.title:
             return None, 0.0, [], errors, answered
-    # bibliographic search
+    # bibliographic search: try every source until one gives an accepted match
     q = query_for(c)
+    best_cands: list[Candidate] = []
     for name, mod in SOURCES:
         try:
             items = await _timed("resolve", name, mod.search(q))
@@ -101,11 +102,14 @@ async def resolve(c: ParsedCitation):
                         key=lambda t: t[0], reverse=True)
         if scored and scored[0][0] >= ACCEPT:
             return scored[0][1], scored[0][0], [], errors, answered
-        cands = [Candidate(title=i["title"], doi=i.get("doi"), year=i.get("year"),
-                           url=i.get("url") or "", match_score=round(s, 3))
-                 for s, i in scored if CANDIDATE_MIN <= s < ACCEPT][:3]
-        return None, 0.0, cands, errors, answered
-    return None, 0.0, [], errors, answered
+        for s, i in scored:
+            if CANDIDATE_MIN <= s < ACCEPT:
+                best_cands.append(Candidate(title=i["title"], doi=i.get("doi"), year=i.get("year"),
+                                            url=i.get("url") or "", match_score=round(s, 3)))
+        if scored:
+            ctx.add(StepTrace(step="resolve", source=name, status="fallback", note="no accepted match; trying next source"))
+    best_cands.sort(key=lambda x: x.match_score, reverse=True)
+    return None, 0.0, best_cands[:3], errors, answered
 
 
 # ------------------------------------------------------------------ abstract
