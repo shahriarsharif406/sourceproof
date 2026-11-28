@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
     GEMINI_API_KEY: Optional[str] = None
+    GEMINI_THINKING_LEVEL: str = "low"  # "" disables
     GEMINI_MODEL: str = DEFAULT_MODEL
     GEMINI_MODEL_LITE: str = Field(
         DEFAULT_MODEL_LITE, validation_alias=AliasChoices("GEMINI_MODEL_LITE", "GEMINI_MODEL_ALT")

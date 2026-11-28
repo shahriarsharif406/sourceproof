@@ -75,6 +75,10 @@ async def generate(system: str, user: str, schema: dict, model: Optional[str] = 
                     {"role": "user", "parts": [{"text": extra_user_turn}]}]
     body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
             "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "responseSchema": schema}}
+    # Thinking models can take >30 s on structured output; ask for low effort (dropped if the model rejects it).
+    use_thinking = bool(settings.GEMINI_THINKING_LEVEL)
+    if use_thinking:
+        body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": settings.GEMINI_THINKING_LEVEL}
     headers = {"x-goog-api-key": settings.GEMINI_API_KEY or ""}
     last = "server"
     for attempt in range(3):
@@ -83,7 +87,7 @@ async def generate(system: str, user: str, schema: dict, model: Optional[str] = 
         retry_after = None
         try:
             r = await get_client().post(ENDPOINT.format(model=model), json=body, headers=headers,
-                                        timeout=max(settings.HTTP_TIMEOUT_S, 30))
+                                        timeout=max(settings.HTTP_TIMEOUT_S, 60))
         except (httpx.TimeoutException, httpx.TransportError):
             last = "timeout"
         else:
@@ -99,6 +103,10 @@ async def generate(system: str, user: str, schema: dict, model: Optional[str] = 
                 except ValueError:
                     pass
                 low = msg.lower()
+                if use_thinking and "think" in low:
+                    use_thinking = False
+                    body["generationConfig"].pop("thinkingConfig", None)
+                    continue
                 if r.status_code == 404 or "model" in low and ("not found" in low or "not supported" in low or "invalid" in low):
                     raise LLMModelRejected(model, msg[:160])
                 raise LLMUnavailable(f"The AI service rejected the request (HTTP {r.status_code}). {msg[:160]}", retryable=False)
