@@ -14,7 +14,7 @@ from .config import settings
 from .context import RunContext, get_ctx, set_ctx
 from .faults import Faults
 from .http import SourceError
-from .match import ACCEPT, CANDIDATE_MIN, match_score
+from .match import ACCEPT, CANDIDATE_MIN, match_score, norm
 from .schemas import (Candidate, CitationResult, PaperRecord, ParsedCitation, ReasonCode, StepTrace,
                       Verdict, VerifyRequest, VerifySummary)
 from .sources import crossref, openalex, semantic_scholar as s2
@@ -113,6 +113,20 @@ async def resolve(c: ParsedCitation):
 
 
 # ------------------------------------------------------------------ abstract
+_STOP = {"the","and","for","with","from","that","this","into","using","via","are","its","their","than"}
+
+
+def abstract_plausible(abstract: str, title: Optional[str]) -> bool:
+    """Guard against source records whose abstract belongs to another paper (seen live: an OpenAlex
+    record for DDPM carried a methylation paper's text). Require some of the title's content words."""
+    words = [w for w in norm(title).split() if len(w) > 3 and w not in _STOP]
+    if len(words) < 2:
+        return True
+    low = norm(abstract)
+    hits = sum(1 for w in set(words) if w in low)
+    return hits / len(set(words)) >= 0.5
+
+
 async def get_abstract(paper: dict) -> tuple[Optional[str], Optional[str], list[SourceError]]:
     ctx = get_ctx()
     if faults.is_active("no_abstract"):
@@ -134,6 +148,9 @@ async def get_abstract(paper: dict) -> tuple[Optional[str], Optional[str], list[
                 ctx.add(StepTrace(step="abstract", source=name, status="fallback", note=e.kind))
                 continue
             if rec and rec.get("abstract"):
+                if not abstract_plausible(rec["abstract"], paper.get("title")):
+                    ctx.add(StepTrace(step="abstract", source=name, status="fallback", note="abstract does not match the paper title; trying next source"))
+                    continue
                 cache.set("abstract", key, {"abstract": rec["abstract"], "source": name})
                 return rec["abstract"], name, errors
         if paper["source"] == "crossref":
@@ -144,7 +161,7 @@ async def get_abstract(paper: dict) -> tuple[Optional[str], Optional[str], list[
             except SourceError as e:
                 errors.append(e)
                 rec = None
-        if rec and rec.get("abstract"):
+        if rec and rec.get("abstract") and abstract_plausible(rec["abstract"], paper.get("title")):
             cache.set("abstract", key, {"abstract": rec["abstract"], "source": "crossref"})
             return rec["abstract"], "crossref", errors
     elif paper.get("abstract"):

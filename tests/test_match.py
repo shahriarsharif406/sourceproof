@@ -45,3 +45,11 @@ def test_same_title_different_first_author_is_only_a_candidate():
     cand = {"title": "Denoising Diffusion Probabilistic Models", "authors": ["Smith", "Lee"], "year": 2021}
     s = match_score(cand, "Denoising Diffusion Probabilistic Models", ["Ho", "Jain", "Abbeel"], 2020, "")
     assert CANDIDATE_MIN <= s < ACCEPT
+
+
+def test_abstract_from_another_paper_is_rejected():
+    from app.pipeline import abstract_plausible
+    assert not abstract_plausible("In this study we used a generative AI model to address missing methylation data in leukemia samples.",
+                                  "Denoising Diffusion Probabilistic Models")
+    assert abstract_plausible("We present high quality image synthesis using diffusion probabilistic models, a class of latent variable models.",
+                              "Denoising Diffusion Probabilistic Models")
