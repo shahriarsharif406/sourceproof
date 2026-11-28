@@ -25,7 +25,7 @@ Python 3.11+ (developed and tested on 3.13). No frontend build step. Three.js r1
 | Var | Default | Notes |
 |---|---|---|
 | `GEMINI_API_KEY` | empty | empty => DEMO-SEED mode. Never sent to the browser, never logged. |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | judge + parse model. |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | judge + parse model. |
 | `GEMINI_MODEL_LITE` | `gemini-3.5-flash-lite` | cheaper model for the A1 `lite` eval config (`GEMINI_MODEL_ALT` also accepted). |
 | `LLM_RPM` | `8` | client-side throttle (free tier). |
 | `OPENALEX_API_KEY`, `CONTACT_EMAIL`, `S2_API_KEY` | empty | recommended / optional; `CONTACT_EMAIL` goes in the Crossref User-Agent and OpenAlex `mailto`. |

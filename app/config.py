@@ -4,7 +4,7 @@ from typing import Optional
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"
 DEFAULT_MODEL_LITE = "gemini-3.5-flash-lite"
 DEMO_MODEL_KEY = "demo-seed"  # cache key used for recorded (seeded) judgements
 
