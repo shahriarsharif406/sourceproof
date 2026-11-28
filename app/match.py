@@ -20,7 +20,14 @@ def norm(s: Optional[str]) -> str:
 def match_score(cand: dict, title: Optional[str], authors: list[str], year: Optional[int], ref_raw: str = "") -> float:
     ct = norm(cand.get("title"))
     if title:
-        t = fuzz.token_set_ratio(ct, norm(title)) / 100
+        nt = norm(title)
+        t = fuzz.token_set_ratio(ct, nt) / 100
+        # token_set_ratio is 100 whenever one title's words are a subset of the other's, so
+        # "Denoising Diffusion Probabilistic Models" would fully match "... for Missing Methylation Data".
+        # Scale down by the word-count ratio so extra words in the candidate title cost points.
+        lc, ln = len(ct.split()), len(nt.split())
+        if lc and ln:
+            t *= (min(lc, ln) / max(lc, ln)) ** 0.5
     else:
         t = fuzz.partial_ratio(ct, norm(ref_raw)) / 100
     cy = cand.get("year")

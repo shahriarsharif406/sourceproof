@@ -25,3 +25,16 @@ def test_no_title_uses_partial_ratio_on_ref_raw():
 
 def test_norm_strips_diacritics_and_punct():
     assert norm("Müller,  Zhāng: A-B!") == "muller zhang a b"
+
+
+def test_subset_title_by_other_author_is_not_accepted():
+    from app.match import ACCEPT, match_score
+    cand = {"title": "Denoising Diffusion Probabilistic Models for Missing Methylation Data",
+            "authors": ["Smith", "Lee"], "year": 2024}
+    assert match_score(cand, "Denoising Diffusion Probabilistic Models", ["Ho", "Jain", "Abbeel"], 2020, "") < ACCEPT
+
+
+def test_exact_title_still_accepted():
+    from app.match import ACCEPT, match_score
+    cand = {"title": "Attention Is All You Need", "authors": ["Vaswani", "Shazeer"], "year": 2017}
+    assert match_score(cand, "Attention is all you need", ["Vaswani"], 2017, "") >= ACCEPT
